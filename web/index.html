@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark"><title>南大场馆预约</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<svg class="svg-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+  <symbol id="i-court" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16M3 12h18M7 4v16M17 4v16"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 11h18m-13 4h2m4 0h2m-8 3h2"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2.6 7.4M3 4v7h7m2-4v5l3 2"/></symbol>
+  <symbol id="i-theme" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18a9 9 0 0 0 0-18" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5M6 6a8 8 0 0 1 13 2M18 18A8 8 0 0 1 5 16"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-5-5 5 5-5 5"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m9 3-.6 2.2-2 .9L4.3 5.5 2.8 8l1.5 1.7-.2 2.4L2.7 14l1.5 2.6 2.3-.3 1.8 1.4L9 21h3l1-2.2 2.2-.6 1.8 1.2 2.2-2.1-.8-2.2.9-2.1L22 12l-.6-3-2.3-.6-1.3-1.8.3-2.3-2.6-1.5-1.9 1.4-2.4.2L9 3Z"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 9v12"/></symbol>
+</defs></svg>
+<header class="app-header">
+  <a href="/" class="brand"><span class="app-icon"><svg><use href="#i-court"/></svg></span>南大场馆预约</a>
+  <nav class="navigation" aria-label="主导航">
+    <button class="nav active" data-tab="reserve" aria-current="page"><svg><use href="#i-court"/></svg><span>场地预约</span></button>
+    <button class="nav" data-tab="tasks"><svg><use href="#i-calendar"/></svg><span>预约计划</span></button>
+    <button class="nav" data-tab="history"><svg><use href="#i-history"/></svg><span>执行记录</span></button>
+    <button class="nav" data-tab="settings"><svg><use href="#i-settings"/></svg><span>设置</span></button>
+  </nav>
+  <div class="header-actions"><button id="theme" class="icon-button" aria-label="切换主题"><svg><use href="#i-theme"/></svg></button><button id="account" class="account">登录账号</button></div>
+</header>
+<main>
+  <div class="page-heading"><h1 id="pageTitle">场地预约</h1><span id="today" class="page-date"></span></div>
+  <section id="reserve" class="tab">
+    <section class="card filters">
+      <div class="section-heading"><h2>场馆与日期</h2><button id="refresh" class="text-button"><svg><use href="#i-refresh"/></svg>刷新</button></div>
+      <div id="campuses" class="chips"><span class="placeholder-chip">仙林校区</span><span class="placeholder-chip">鼓楼校区</span><span class="placeholder-chip">浦口校区</span><span class="placeholder-chip">苏州校区</span></div>
+      <div class="filter-fields">
+        <label for="venue">场馆<select id="venue"><option value="">请先登录</option></select></label>
+        <label for="site">运动项目<select id="site"><option value="">请选择项目</option></select></label>
+        <label for="date">预约日期<input id="date" type="date"></label>
+        <button class="primary" id="loadDay">查询时段</button>
+      </div>
+      <div class="calendar-actions"><div class="date-shortcuts"><button id="prevDate" type="button" aria-label="前一天">‹</button><button data-day-offset="0" type="button">今天</button><button data-day-offset="1" type="button">明天</button><button id="nextDate" type="button" aria-label="后一天">›</button></div><span id="dateRange"></span></div>
+    </section>
+    <div class="workspace">
+      <section class="card availability">
+        <div class="section-heading"><h2>场地时段 <span id="slotCount" class="count" hidden></span></h2><div class="legend"><span><i class="free"></i>空闲</span><span><i class="unavailable"></i>不可约</span><span><i class="chosen"></i>已选</span></div></div>
+        <div id="slots" class="empty"><span class="empty-icon"><svg><use href="#i-grid"/></svg></span><p>登录后查看可预约时段</p><button class="secondary" data-login>登录账号</button></div>
+      </section>
+      <aside class="card summary"><div class="section-heading"><h2>已选场次</h2><span id="selectionCount" class="count">0</span></div><div id="selection" class="selection"><span class="selection-empty">选择场地和时段</span></div><button id="quote" class="primary full" disabled>确认预约<svg><use href="#i-arrow"/></svg></button></aside>
+    </div>
+  </section>
+  <section id="tasks" class="tab" hidden>
+    <div class="task-layout"><section class="card"><div class="section-heading"><h2>新建计划</h2><span id="taskTarget" class="target-tag"></span></div>
+      <form id="taskForm">
+        <div class="task-location"><label for="taskCampus">校区<select id="taskCampus"><option>请先登录</option></select></label><label for="taskVenue">场馆<select id="taskVenue"><option>请选择场馆</option></select></label><label for="taskSite">运动项目<select id="taskSite"><option>请选择项目</option></select></label></div>
+        <div class="field-row"><label for="taskDate">预约日期<input type="date" id="taskDate" required></label><label for="runAt">开放时间（北京时间）<input type="datetime-local" id="runAt" step="1" required></label></div>
+        <div class="field-row"><label for="loginLead">提前登录（分钟）<input id="loginLead" type="number" min="0" max="60" step="0.5" value="2" required></label><label for="priority">优先开始时间（按顺序）<input id="priority" value="19:00,20:00" placeholder="19:00,20:00"></label></div>
+        <div id="schedulePreview" class="schedule-preview"></div>
+        <label for="taskBuddies" class="buddy-field">同伴 ID<input id="taskBuddies" placeholder="留空自动补全，多个用逗号分隔"></label>
+        <div class="option-list"><label class="check"><input type="checkbox" id="flexible" checked><span>允许选择其他空闲时段</span></label><label class="check"><input type="checkbox" id="daily"><span>每天重复</span></label><label class="check"><input type="checkbox" id="taskPay"><span>自动确认免费订单</span></label></div>
+        <details class="advanced"><summary>刷新设置</summary><div class="field-row"><label for="refreshWindow">开放后最多刷新（秒）<input id="refreshWindow" type="number" min="5" max="300" value="30" required></label><label for="refreshInterval">刷新间隔（秒）<input id="refreshInterval" type="number" min="1" max="30" step="0.5" value="2" required></label></div></details>
+        <div class="form-actions plan-actions"><small>账号和计划自动保存，执行时需保持程序运行。</small><button class="primary">创建计划</button></div>
+      </form>
+    </section><section class="card"><div class="section-heading"><h2>计划列表</h2></div><div id="taskList" class="record-list"><div class="empty compact">暂无计划</div></div></section></div>
+  </section>
+  <section id="history" class="tab" hidden><div class="card"><div class="section-heading"><h2>最近记录</h2></div><div id="historyList" class="empty">暂无执行记录</div></div></section>
+  <section id="settings" class="tab" hidden>
+    <div class="settings-layout">
+      <section class="card account-settings"><div class="section-heading"><h2>账号与恢复</h2><span class="count">已保存</span></div><strong id="savedAccount"></strong><p class="muted storage-note">账号凭证已加密保存，重启后自动恢复账号与计划。</p><div class="settings-actions"><button id="changeAccount" class="text-button">重新登录</button><button id="logoutAccount" class="text-button">退出界面</button></div><small class="muted">退出界面不会停止后台计划。</small><details class="advanced"><summary>删除保存的数据</summary><button id="forgetAccount" class="danger-button">删除此账号及其计划</button></details></section>
+      <section class="card"><div class="section-heading"><h2>通知设置</h2></div><form id="settingsForm">
+        <div class="provider"><label class="check"><input type="checkbox" id="serverchanEnabled"><span>Server 酱</span></label><label for="sendKey">SendKey<input id="sendKey" type="password" autocomplete="off" placeholder="填写 SendKey"></label><div class="provider-actions"><label class="check small-check"><input id="clearSendKey" type="checkbox"><span>清除已保存密钥</span></label><button class="text-button" type="button" data-test-notification="serverchan">测试通知</button></div></div>
+        <div class="provider"><label class="check"><input type="checkbox" id="astrbotEnabled"><span>AstrBot</span></label><label for="astrbotUrl">抢场通知 API<input id="astrbotUrl" type="password" autocomplete="off" placeholder="粘贴插件生成的完整 API 地址"></label><p class="muted provider-note">在 NJU 插件的通知通道里选择「抢场」，复制 API 到这里。</p><div class="provider-actions"><label class="check small-check"><input id="clearAstrbotUrl" type="checkbox"><span>清除已保存地址</span></label><button class="text-button" type="button" data-test-notification="astrbot">测试通知</button></div></div>
+        <div class="form-actions"><button class="primary">保存设置</button></div>
+      </form></section>
+      <section class="card notification-records"><div class="section-heading"><h2>通知记录</h2><button id="refreshNotifications" class="text-button">刷新</button></div><div id="notificationList" class="record-list"><div class="empty compact">暂无通知</div></div></section>
+    </div>
+  </section>
+</main>
+<dialog id="loginDialog"><form id="loginForm"><div class="dialog-heading"><h2>账号登录</h2><button type="button" class="icon-button" data-close aria-label="关闭"><svg><use href="#i-close"/></svg></button></div><label for="username">学号 / 工号<input id="username" name="username" autocomplete="username" required placeholder="学号或工号"></label><label for="password">统一认证密码<input id="password" name="password" type="password" autocomplete="current-password" required placeholder="密码"></label><p id="loginError" class="error" role="alert"></p><button class="primary full" id="loginSubmit">登录</button></form></dialog>
+<dialog id="confirmDialog"><div class="dialog-heading"><h2>确认预约</h2><button class="icon-button" data-close aria-label="关闭"><svg><use href="#i-close"/></svg></button></div><div id="quoteInfo"></div><div id="buddies"></div><div id="captchaBox" hidden><p id="captchaWords" class="muted"></p><div class="captcha-image"><img id="captchaImage" alt="按提示顺序点选文字"><div id="captchaMarks"></div></div><div class="captcha-actions"><button id="refreshCaptcha" class="text-button"><svg><use href="#i-refresh"/></svg>换一张</button><button id="autoCaptcha" class="text-button">自动识别</button><button id="verifyCaptcha" class="text-button">验证</button></div><p id="captchaStatus" class="muted"></p></div><label class="check"><input id="pay" type="checkbox"><span>自动确认免费订单</span></label><p id="orderError" class="error" role="alert"></p><button id="submitOrder" class="primary full">提交预约</button></dialog>
+<div id="toast" role="status" hidden></div>
+<script type="module" src="/static/app.js"></script>
+</body></html>

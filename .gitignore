@@ -1,0 +1,35 @@
+# Local environments and caches
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Account data, encrypted credentials, queues and local backups
+/data/
+/outputs/
+/backups/
+/secrets/
+/keys/
+*.enc
+*.dpapi
+*.key
+*.pem
+*.p12
+*.pfx
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.sqlite3-*
+*.db
+*.db-*
+*.log
+
+# Local configuration
+.env
+.env.*
+!.env.example
+config.json
+config.local.*
+*.local.json
