@@ -1,0 +1,22 @@
+services:
+  gym:
+    image: nju-gym:local
+    build: .
+    restart: unless-stopped
+    ports:
+      - "${GYM_BIND_IP:-127.0.0.1}:8765:8765"
+    volumes:
+      - gym-data:/app/data
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      options:
+        max-size: "5m"
+        max-file: "2"
+
+volumes:
+  gym-data:

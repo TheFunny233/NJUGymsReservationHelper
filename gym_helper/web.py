@@ -6,8 +6,9 @@ from flask import Flask, request, jsonify, session, send_from_directory
 import requests
 from .auth import login
 from .client import GymClient, DateNotOpen
-from .reservation import make_quote, submit, pay_order, quote_price
-from .scheduler import schedule, cancel_task, public_task
+from .cancellation import cancel_reservation
+from .reservation import make_quote, submit, pay_order, quote_price, reservation_buddies, now
+from .scheduler import schedule, manage_task, public_task
 from .runtime import Runtime
 from .notifications import validate_settings, public_settings, public_deliveries, queue_test, retry_delivery, queue_record
 from .captcha import new_word_challenge, verify_words, recognize_words
@@ -101,20 +102,77 @@ def create_app(data_dir=None,start_background=True):
         runtime.save()
         return jsonify(data=data)
 
+    def manual_date(value):
+        today = now().date().isoformat()
+        if value != today:
+            raise ValueError('手动预约仅限北京时间当天，请刷新时段')
+        return today
+
     @app.get('/api/day')
     def day():
         s = state()
-        from datetime import date
-        date.fromisoformat(request.args['date'])
-        data=runtime.business(s,lambda c:c.day(request.args['siteId'],request.args['date']))
-        return jsonify(data=data)
+        today = manual_date(request.args.get('date'))
+        data = runtime.business(s, lambda c: c.day(request.args['siteId'], today))
+        spaces = data.get('reservationDateSpaceInfo') or {}
+        return jsonify(data=dict(data, reservationDateSpaceInfo={today: spaces.get(today, [])}))
+
+    @app.get('/api/buddies')
+    def buddies():
+        s = state()
+        site_id = request.args.get('siteId','')
+        if not site_id.isascii() or not site_id.isdecimal():
+            raise ValueError('请先选择运动项目')
+        # Before opening, the school blocks day/info but not the account roster.
+        current = now()
+        data = {}
+        if current.hour >= 8:
+            try:
+                data = runtime.business(s, lambda client: client.day(site_id, current.date().isoformat()))
+            except (ValueError, requests.RequestException):
+                pass
+        people = reservation_buddies(data)
+        if (data.get('orderParamView') or {}).get('buddyList') is None:
+            people['buddies'] = runtime.business(s, lambda client: client.buddies())
+        people['limitsKnown'] = bool(data.get('siteParam'))
+        people['buddies'] = [
+            {'id': str(b['id']), 'name': str(b['name'])}
+            for b in people['buddies'] if b.get('id') is not None and b.get('name')
+        ]
+        people['times'] = [
+            {'beginTime': str(t['beginTime']), 'endTime': str(t.get('endTime') or '')}
+            for t in (data.get('spaceTimeInfo') or []) if t.get('beginTime')
+        ]
+        return jsonify(people)
+
+    @app.post('/api/buddies')
+    def add_buddy():
+        s = state()
+        data = request.get_json()
+        uid = data.get('userUid')
+        name = data.get('checkName')
+        if not isinstance(uid, str) or not 1 <= len(uid.strip()) <= 64 or len(uid.split()) != 1:
+            raise ValueError('请填写同伴的学工号或注册手机号')
+        if not isinstance(name, str) or not 1 <= len(name.strip()) <= 64:
+            raise ValueError('请填写同伴姓名')
+        with s['lock']:
+            # Refresh expired sessions on a read, never replay the add request.
+            rule = runtime.business(s, lambda client: client.request('GET', '/api/sys_sets/key/addBuddyCheck'))
+            params = {'buddyType': 1, 'userUid': uid.strip()}
+            if str((rule or {}).get('sysVal')) == '1':
+                params['checkName'] = name.strip()
+            try:
+                s['client'].request('POST', '/api/buddies', params)
+            except requests.RequestException:
+                return jsonify(error='添加结果待确认，请先刷新名单核对'), 502
+        return jsonify(ok=True)
 
     @app.post('/api/quote')
     def quote():
         s = state()
         d = request.get_json()
         with s['lock']:
-            q = runtime.business(s,lambda c:make_quote(c,d['siteId'],d['date'],d['spaceId'],d['timeId']))
+            today = manual_date(d.get('date'))
+            q = runtime.business(s,lambda c:make_quote(c,d['siteId'],today,d['spaceId'],d['timeId']))
             s['quotes'] = {q['id']:q}
         return jsonify({k:q[k] for k in ['id','minBuddies','buddies','price','captchaRequired']})
 
@@ -125,7 +183,8 @@ def create_app(data_dir=None,start_background=True):
             q = s['quotes'].get(request.get_json().get('quoteId'))
             if not q or q['used']:
                 raise ValueError('请重新确认预约信息')
-            q.pop('captchaVerification',None)
+            q.pop('captchaProof',None)
+            q.pop('challenge',None)
             challenge = new_word_challenge(s['client'])
             q['challenge'] = challenge
         return jsonify(image=challenge['originalImageBase64'],words=challenge['wordList'])
@@ -145,11 +204,11 @@ def create_app(data_dir=None,start_background=True):
         d = request.get_json()
         with s['lock']:
             q = s['quotes'].get(d.get('quoteId'))
-            if not q or not q.get('challenge'):
+            if not q or q['used'] or not q.get('challenge'):
                 raise ValueError('请先刷新验证码')
             challenge = q.pop('challenge')
             points = recognize_words(challenge) if d.get('auto') else d.get('points',[])
-            q['captchaVerification'] = verify_words(s['client'],challenge,points)
+            q['captchaProof'] = verify_words(s['client'],challenge,points)
         return jsonify(ok=True)
 
     @app.post('/api/submit')
@@ -160,6 +219,7 @@ def create_app(data_dir=None,start_background=True):
             q = s['quotes'].get(d.get('quoteId'))
             if not q:
                 raise ValueError('请先重新确认预约信息')
+            manual_date(q['params']['reservationDate'])
             try:
                 result = submit(s,q,d.get('buddyIds',[]),d.get('pay') is True)
             except ValueError:
@@ -180,6 +240,19 @@ def create_app(data_dir=None,start_background=True):
             queue_record(s,result)
         return jsonify(message=result['message'])
 
+    @app.post('/api/orders/cancel-preview')
+    @app.post('/api/orders/cancel')
+    def cancel_order():
+        s = state()
+        data = request.get_json()
+        confirmation = None
+        if request.path == '/api/orders/cancel':
+            confirmation = data.get('confirmation')
+            if not confirmation:
+                raise ValueError('请先核对要取消的预约')
+        with s['lock']:
+            return jsonify(cancel_reservation(runtime, s, data.get('recordId'), confirmation))
+
     @app.post('/api/tasks')
     def tasks():
         s = state()
@@ -187,20 +260,15 @@ def create_app(data_dir=None,start_background=True):
             t = schedule(s,request.get_json())
         return jsonify(id=t['id'],task=public_task(t))
 
-    @app.post('/api/tasks/cancel')
-    def cancel():
-        s = state()
-        with s['lock']:
-            t = next((t for t in s['tasks'] if t['id']==request.get_json().get('id')),None)
-            if not t:
-                raise ValueError('未找到预约计划')
-            cancel_task(t)
+    @app.post('/api/tasks/<action>')
+    def task_action(action):
+        manage_task(state(), request.get_json().get('id'), action)
         return jsonify(ok=True)
 
     @app.get('/api/records')
     def records():
         s = state()
-        return jsonify(history=list(s['history']),tasks=[public_task(t) for t in s['tasks']])
+        return jsonify(history=list(s['history']), tasks=[public_task(t) for t in list(s['tasks'])])
 
     @app.get('/api/settings')
     def settings():

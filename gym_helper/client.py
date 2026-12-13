@@ -7,6 +7,10 @@ from .crypto import get_sign
 BASE = 'https://ggtypt.nju.edu.cn/venue-server'
 
 
+class InvalidResponse(ValueError):
+    """无法从响应判断请求是否成功。"""
+
+
 class DateNotOpen(ValueError):
     def __init__(self, message, calendar):
         self.school_message = message
@@ -59,23 +63,40 @@ class GymClient:
         if r.is_redirect:
             target = urlparse(r.headers.get('Location',''))
             raise ValueError(f'体育平台要求重新认证（{r.status_code}，{target.path}）')
-        if r.status_code in (401,403):
+        if r.status_code in (400, 401, 403, 409, 422):
             try:
-                message = r.json().get('message') or r.json().get('msg')
+                body = r.json()
             except ValueError:
-                message = None
-            raise ValueError(str(message or f'体育平台拒绝请求（{r.status_code}），请重新登录')[:200])
+                body = None
+            message = (body.get('message') or body.get('msg')) if isinstance(body, dict) else None
+            fallback = f'体育平台拒绝请求（{r.status_code}）'
+            if r.status_code in (401, 403):
+                fallback += '，请重新登录'
+            raise ValueError(str(message or fallback)[:200])
         r.raise_for_status()
         try:
             data = r.json()
         except ValueError:
-            raise ValueError('体育平台未返回有效数据，请重新登录') from None
+            raise InvalidResponse('体育平台未返回有效数据，请重新登录') from None
+        if not isinstance(data, dict) or data.get('code') in (None, ''):
+            raise InvalidResponse('体育平台未返回有效状态码')
         if str(data.get('code')) != '200':
             raise ValueError(str(data.get('message') or data.get('msg') or '体育平台拒绝请求')[:200])
         return data.get('data')
 
     def venues(self):
         return self.request('GET','/api/reservation/campus/venue/info',{'nocache':str(int(time.time()*1000))})
+
+    def buddies(self):
+        people = []
+        page = 0
+        while True:
+            data = self.request('GET', '/api/buddies', {'page': page, 'size': 50})
+            rows = data.get('content') or []
+            people.extend(rows)
+            page += 1
+            if not rows or page >= int(data.get('totalPages') or 1):
+                return people
 
     def day(self, site_id, date):
         date = Date.fromisoformat(date).isoformat()

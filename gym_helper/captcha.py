@@ -76,11 +76,14 @@ def verify_words(client, challenge, points):
         raise ValueError('验证码坐标超出图片范围')
     plain = json.dumps(points,separators=(',',':'))
     key = challenge.get('secretKey')
-    result = client.request('POST','/api/captcha/check',{'captchaType':'clickWord','pointJson':encrypt_ecb(key,plain) if key else plain,'token':challenge['token']})
+    token = challenge.get('token')
+    if not token:
+        raise ValueError('验证码缺少凭证，请刷新重试')
+    result = client.request('POST','/api/captcha/check',{'captchaType':'clickWord','pointJson':encrypt_ecb(key,plain) if key else plain,'token':token})
     if str(result.get('repCode')) != '0000':
         raise ValueError(result.get('repMsg') or '点选验证未通过，请刷新重试')
-    value = challenge['token']+'---'+plain
-    return encrypt_ecb(key,value) if key else value
+    value = token+'---'+plain
+    return {'captchaToken': token, 'captchaVerification': encrypt_ecb(key,value) if key else value}
 
 
 _ocr_lock = threading.Lock()
@@ -121,7 +124,6 @@ def reservation_captcha(client):
         challenge = new_word_challenge(client)
         try:
             points = recognize_words(challenge)
-            time.sleep(1)
             return verify_words(client,challenge,points)
         except ValueError:
             continue

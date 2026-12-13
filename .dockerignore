@@ -1,0 +1,9 @@
+**
+!main.py
+!requirements.txt
+!gym_helper/
+!gym_helper/*.py
+!web/
+!web/index.html
+!web/app.js
+!web/style.css

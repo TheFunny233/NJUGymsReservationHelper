@@ -1,84 +1,627 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="color-scheme" content="light dark"><title>南大场馆预约</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>南大场馆预约</title>
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-<svg class="svg-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
-  <symbol id="i-court" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16M3 12h18M7 4v16M17 4v16"/></symbol>
-  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 11h18m-13 4h2m4 0h2m-8 3h2"/></symbol>
-  <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2.6 7.4M3 4v7h7m2-4v5l3 2"/></symbol>
-  <symbol id="i-theme" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18a9 9 0 0 0 0-18" fill="currentColor" stroke="none"/></symbol>
-  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></symbol>
-  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5M6 6a8 8 0 0 1 13 2M18 18A8 8 0 0 1 5 16"/></symbol>
-  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-5-5 5 5-5 5"/></symbol>
-  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
-  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m9 3-.6 2.2-2 .9L4.3 5.5 2.8 8l1.5 1.7-.2 2.4L2.7 14l1.5 2.6 2.3-.3 1.8 1.4L9 21h3l1-2.2 2.2-.6 1.8 1.2 2.2-2.1-.8-2.2.9-2.1L22 12l-.6-3-2.3-.6-1.3-1.8.3-2.3-2.6-1.5-1.9 1.4-2.4.2L9 3Z"/></symbol>
-  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 9v12"/></symbol>
-</defs></svg>
-<header class="app-header">
-  <a href="/" class="brand"><span class="app-icon"><svg><use href="#i-court"/></svg></span>南大场馆预约</a>
-  <nav class="navigation" aria-label="主导航">
-    <button class="nav active" data-tab="reserve" aria-current="page"><svg><use href="#i-court"/></svg><span>场地预约</span></button>
-    <button class="nav" data-tab="tasks"><svg><use href="#i-calendar"/></svg><span>预约计划</span></button>
-    <button class="nav" data-tab="history"><svg><use href="#i-history"/></svg><span>执行记录</span></button>
-    <button class="nav" data-tab="settings"><svg><use href="#i-settings"/></svg><span>设置</span></button>
-  </nav>
-  <div class="header-actions"><button id="theme" class="icon-button" aria-label="切换主题"><svg><use href="#i-theme"/></svg></button><button id="account" class="account">登录账号</button></div>
+<svg class="svg-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <symbol id="i-court" viewBox="0 0 24 24">
+      <rect x="3" y="4" width="18" height="16" rx="2.5"/>
+      <path d="M12 4v16M3 12h18M7.5 4v16M16.5 4v16"/>
+    </symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24">
+      <rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/>
+      <path d="M8 2.5v4M16 2.5v4M3 9.5h18M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01"/>
+    </symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9"/>
+      <path d="M12 7v5l3.2 2"/>
+    </symbol>
+    <symbol id="i-history" viewBox="0 0 24 24">
+      <path d="M3.5 12a8.5 8.5 0 1 0 2.3-5.8L3.5 8.5"/>
+      <path d="M3.5 4v4.5H8M12 7.5v4.5l3 1.8"/>
+    </symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="3"/>
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.08a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>
+    </symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="4"/>
+      <path d="M12 2.5v2.2M12 19.3v2.2M4.93 4.93l1.56 1.56M17.51 17.51l1.56 1.56M2.5 12h2.2M19.3 12h2.2M4.93 19.07l1.56-1.56M17.51 6.49l1.56-1.56"/>
+    </symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24">
+      <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/>
+    </symbol>
+    <symbol id="i-user" viewBox="0 0 24 24">
+      <circle cx="12" cy="8" r="3.5"/>
+      <path d="M5.5 20a6.5 6.5 0 0 1 13 0"/>
+    </symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24">
+      <path d="M20 6v5h-5M4 18v-5h5"/>
+      <path d="M5.8 9A7.5 7.5 0 0 1 18.7 7.5L20 11M18.2 15A7.5 7.5 0 0 1 5.3 16.5L4 13"/>
+    </symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24">
+      <path d="M5 12h14m-5-5 5 5-5 5"/>
+    </symbol>
+    <symbol id="i-close" viewBox="0 0 24 24">
+      <path d="m6.5 6.5 11 11M6.5 17.5l11-11"/>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24">
+      <path d="m5 12.5 4.5 4.5L19 7.5"/>
+    </symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24">
+      <path d="M12 3 4.5 6v5.5c0 4.8 3.2 8.7 7.5 9.8 4.3-1.1 7.5-5 7.5-9.8V6L12 3Z"/>
+      <path d="m9 12 2 2 4-4"/>
+    </symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24">
+      <path d="M6 9a6 6 0 0 1 12 0c0 5 2 6.5 2 6.5H4S6 14 6 9Z"/>
+      <path d="M10 19a2 2 0 0 0 4 0"/>
+    </symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24">
+      <rect x="3" y="3" width="18" height="18" rx="2.5"/>
+      <path d="M3 9h18M9 9v12"/>
+    </symbol>
+    <symbol id="i-sparkles" viewBox="0 0 24 24">
+      <path d="m12 3 1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8L12 3Z"/>
+      <path d="m18.5 15.5.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9.9-2.1Z"/>
+    </symbol>
+  </defs>
+</svg>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a href="/" class="brand">
+      <span class="brand-mark" aria-hidden="true"><svg><use href="#i-court"/></svg></span>
+      <span class="brand-text">
+        <span class="brand-title">南大场馆预约</span>
+        <span id="today" class="brand-sub"></span>
+      </span>
+    </a>
+
+    <nav class="navigation" aria-label="主导航">
+      <button class="nav active" data-tab="reserve" type="button" aria-current="page">
+        <svg aria-hidden="true"><use href="#i-court"/></svg>
+        <span>场地预约</span>
+      </button>
+      <button class="nav" data-tab="tasks" type="button">
+        <svg aria-hidden="true"><use href="#i-clock"/></svg>
+        <span>预约计划</span>
+        <b id="navTaskBadge" class="nav-badge" hidden>0</b>
+      </button>
+      <button class="nav" data-tab="history" type="button">
+        <svg aria-hidden="true"><use href="#i-history"/></svg>
+        <span>执行记录</span>
+      </button>
+      <button class="nav" data-tab="settings" type="button">
+        <svg aria-hidden="true"><use href="#i-settings"/></svg>
+        <span>设置</span>
+      </button>
+    </nav>
+
+    <div class="header-actions">
+      <button id="theme" class="icon-btn" type="button" aria-label="切换深浅主题" title="切换深浅主题">
+        <svg class="icon-sun" aria-hidden="true"><use href="#i-sun"/></svg>
+        <svg class="icon-moon" aria-hidden="true"><use href="#i-moon"/></svg>
+      </button>
+      <button id="account" class="account-btn" type="button">
+        <span id="accountDot" class="status-dot"></span>
+        <svg aria-hidden="true"><use href="#i-user"/></svg>
+        <span id="accountLabel">登录账号</span>
+      </button>
+    </div>
+  </div>
 </header>
-<main>
-  <div class="page-heading"><h1 id="pageTitle">场地预约</h1><span id="today" class="page-date"></span></div>
+
+<main class="container">
+  <div class="page-bar">
+    <div>
+      <h1 id="pageTitle">场地预约</h1>
+      <p id="pageSubtitle" class="page-subtitle">实时查看四校区场馆余量，点选空闲时段直接预约</p>
+    </div>
+    <div id="reserveTopActions" class="page-bar-actions">
+      <button id="refresh" class="btn btn-ghost btn-sm" type="button">
+        <svg aria-hidden="true"><use href="#i-refresh"/></svg>
+        <span>同步场馆</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Tab 1: 场地预约 -->
   <section id="reserve" class="tab">
-    <section class="card filters">
-      <div class="section-heading"><h2>场馆与日期</h2><button id="refresh" class="text-button"><svg><use href="#i-refresh"/></svg>刷新</button></div>
-      <div id="campuses" class="chips"><span class="placeholder-chip">仙林校区</span><span class="placeholder-chip">鼓楼校区</span><span class="placeholder-chip">浦口校区</span><span class="placeholder-chip">苏州校区</span></div>
-      <div class="filter-fields">
-        <label for="venue">场馆<select id="venue"><option value="">请先登录</option></select></label>
-        <label for="site">运动项目<select id="site"><option value="">请选择项目</option></select></label>
-        <label for="date">预约日期<input id="date" type="date"></label>
-        <button class="primary" id="loadDay">查询时段</button>
+    <section class="card selector-card">
+      <div class="selector-rows">
+        <div class="selector-row">
+          <span class="selector-label">校区</span>
+          <div id="campuses" class="tag-group">
+            <span class="tag-placeholder">仙林校区</span>
+            <span class="tag-placeholder">鼓楼校区</span>
+            <span class="tag-placeholder">浦口校区</span>
+            <span class="tag-placeholder">苏州校区</span>
+          </div>
+        </div>
+
+        <div class="selector-row">
+          <span class="selector-label">场馆</span>
+          <div id="venues" class="tag-group">
+            <span class="tag-hint">登录后自动加载可用场馆</span>
+          </div>
+        </div>
+
+        <div class="selector-row">
+          <span class="selector-label">项目</span>
+          <div id="sites" class="tag-group">
+            <span class="tag-hint">选择场馆后显示运动项目</span>
+          </div>
+        </div>
       </div>
-      <div class="calendar-actions"><div class="date-shortcuts"><button id="prevDate" type="button" aria-label="前一天">‹</button><button data-day-offset="0" type="button">今天</button><button data-day-offset="1" type="button">明天</button><button id="nextDate" type="button" aria-label="后一天">›</button></div><span id="dateRange"></span></div>
+
+      <div class="day-bar">
+        <div class="day-label">
+          <svg aria-hidden="true"><use href="#i-calendar"/></svg>
+          今天 <time id="queryDate"></time>
+        </div>
+        <button id="loadDay" class="btn btn-primary" type="button">
+          <svg aria-hidden="true"><use href="#i-refresh"/></svg>
+          <span>查询时段</span>
+        </button>
+      </div>
     </section>
+
     <div class="workspace">
-      <section class="card availability">
-        <div class="section-heading"><h2>场地时段 <span id="slotCount" class="count" hidden></span></h2><div class="legend"><span><i class="free"></i>空闲</span><span><i class="unavailable"></i>不可约</span><span><i class="chosen"></i>已选</span></div></div>
-        <div id="slots" class="empty"><span class="empty-icon"><svg><use href="#i-grid"/></svg></span><p>登录后查看可预约时段</p><button class="secondary" data-login>登录账号</button></div>
+      <section class="card availability-card">
+        <div class="card-header">
+          <div class="card-title-group">
+            <h2>场地时段</h2>
+            <span id="slotCount" class="badge" hidden></span>
+          </div>
+          <div class="legend" aria-label="时段状态图例">
+            <span><i class="dot-free"></i>可约</span>
+            <span><i class="dot-chosen"></i>已选</span>
+            <span><i class="dot-locked"></i>未支付</span>
+            <span><i class="dot-occupied"></i>占用/上课</span>
+            <span><i class="dot-busy"></i>已约/不开放</span>
+          </div>
+        </div>
+
+        <div id="slots" class="empty-state">
+          <div class="empty-icon"><svg aria-hidden="true"><use href="#i-grid"/></svg></div>
+          <strong>登录后查看实时空闲场地</strong>
+          <p>支持仙林、鼓楼、浦口、苏州四校区全部体育场馆</p>
+          <button class="btn btn-secondary" type="button" data-login>登录统一身份认证</button>
+        </div>
       </section>
-      <aside class="card summary"><div class="section-heading"><h2>已选场次</h2><span id="selectionCount" class="count">0</span></div><div id="selection" class="selection"><span class="selection-empty">选择场地和时段</span></div><button id="quote" class="primary full" disabled>确认预约<svg><use href="#i-arrow"/></svg></button></aside>
+
+      <aside class="card summary-card">
+        <div class="card-header">
+          <h2>已选场次</h2>
+          <span id="selectionCount" class="badge">未选</span>
+        </div>
+        <div id="selection" class="selection-body">
+          <div class="selection-placeholder">
+            <p>在左侧时段表点击绿色「可约」格即可选中场地</p>
+          </div>
+        </div>
+        <button id="quote" class="btn btn-primary btn-full" type="button" disabled>
+          <span>确认预约</span>
+          <svg aria-hidden="true"><use href="#i-arrow"/></svg>
+        </button>
+      </aside>
     </div>
   </section>
+
+  <!-- Tab 2: 预约计划 -->
   <section id="tasks" class="tab" hidden>
-    <div class="task-layout"><section class="card"><div class="section-heading"><h2>新建计划</h2><span id="taskTarget" class="target-tag"></span></div>
-      <form id="taskForm">
-        <div class="task-location"><label for="taskCampus">校区<select id="taskCampus"><option>请先登录</option></select></label><label for="taskVenue">场馆<select id="taskVenue"><option>请选择场馆</option></select></label><label for="taskSite">运动项目<select id="taskSite"><option>请选择项目</option></select></label></div>
-        <div class="field-row"><label for="taskDate">预约日期<input type="date" id="taskDate" required></label><label for="runAt">开放时间（北京时间）<input type="datetime-local" id="runAt" step="1" required></label></div>
-        <div class="field-row"><label for="loginLead">提前登录（分钟）<input id="loginLead" type="number" min="0" max="60" step="0.5" value="2" required></label><label for="priority">优先开始时间（按顺序）<input id="priority" value="19:00,20:00" placeholder="19:00,20:00"></label></div>
-        <div id="schedulePreview" class="schedule-preview"></div>
-        <label for="taskBuddies" class="buddy-field">同伴 ID<input id="taskBuddies" placeholder="留空自动补全，多个用逗号分隔"></label>
-        <div class="option-list"><label class="check"><input type="checkbox" id="flexible" checked><span>允许选择其他空闲时段</span></label><label class="check"><input type="checkbox" id="daily"><span>每天重复</span></label><label class="check"><input type="checkbox" id="taskPay"><span>自动确认免费订单</span></label></div>
-        <details class="advanced"><summary>刷新设置</summary><div class="field-row"><label for="refreshWindow">开放后最多刷新（秒）<input id="refreshWindow" type="number" min="5" max="300" value="30" required></label><label for="refreshInterval">刷新间隔（秒）<input id="refreshInterval" type="number" min="1" max="30" step="0.5" value="2" required></label></div></details>
-        <div class="form-actions plan-actions"><small>账号和计划自动保存，执行时需保持程序运行。</small><button class="primary">创建计划</button></div>
-      </form>
-    </section><section class="card"><div class="section-heading"><h2>计划列表</h2></div><div id="taskList" class="record-list"><div class="empty compact">暂无计划</div></div></section></div>
+    <div class="task-layout">
+      <section class="card">
+        <div class="card-header">
+          <div class="card-title-group">
+            <h2>新建定时抢场</h2>
+            <span id="taskTarget" class="badge badge-brand" hidden></span>
+          </div>
+          <button id="refreshTaskVenues" class="btn btn-ghost btn-sm" type="button">
+            <svg aria-hidden="true"><use href="#i-refresh"/></svg>
+            <span>刷新场馆</span>
+          </button>
+        </div>
+
+        <form id="taskForm" class="stack-form">
+          <div class="selector-rows compact-selectors">
+            <div class="selector-row">
+              <span class="selector-label">校区</span>
+              <div id="taskCampuses" class="tag-group"><span class="tag-hint">请先登录账号</span></div>
+            </div>
+            <div class="selector-row">
+              <span class="selector-label">场馆</span>
+              <div id="taskVenues" class="tag-group"><span class="tag-hint">选择校区后加载</span></div>
+            </div>
+            <div class="selector-row">
+              <span class="selector-label">项目</span>
+              <div id="taskSites" class="tag-group"><span class="tag-hint">选择场馆后加载</span></div>
+            </div>
+          </div>
+
+          <div class="field-grid field-grid-schedule">
+            <label class="field" for="taskDate">
+              <span class="field-label">目标预约日期</span>
+              <input type="date" id="taskDate" required>
+            </label>
+            <label class="field" for="runAt">
+              <span class="field-label">放场开放时间（北京时间）</span>
+              <input type="datetime-local" id="runAt" step="1" required>
+            </label>
+            <label class="field" for="loginLead">
+              <span class="field-label">提前登录（分钟）</span>
+              <input id="loginLead" type="number" min="0" max="60" step="0.5" value="2" required>
+            </label>
+          </div>
+
+          <div id="schedulePreview" class="timeline-preview"></div>
+
+          <fieldset class="priority-fieldset">
+            <div class="fieldset-header">
+              <div class="priority-heading">
+                <legend>优先开始时段</legend>
+                <span id="priorityHint" class="helper-text">按点击先后顺序排列优先级</span>
+              </div>
+              <div class="priority-tools">
+                <button type="button" id="toggleCustomTime" class="btn btn-ghost btn-xs">+ 自定义</button>
+                <button type="button" id="clearPriority" class="btn btn-ghost btn-xs">清空</button>
+              </div>
+            </div>
+            <div id="priorityGrid" class="priority-grid" role="group" aria-label="点击选择优先开始时段"></div>
+            <div id="customTimeRow" class="custom-time-row" hidden>
+              <input id="customTimeInput" type="time" step="60" value="18:30" aria-label="自定义开始时间">
+              <button type="button" id="addCustomTime" class="btn btn-secondary btn-xs">添加至末尾</button>
+            </div>
+            <div id="prioritySequence" class="priority-sequence" aria-live="polite"></div>
+          </fieldset>
+
+          <fieldset class="buddy-fieldset">
+            <div class="fieldset-header">
+              <legend>常用同伴</legend>
+              <div class="buddy-actions">
+                <button type="button" id="refreshTaskBuddies" class="btn btn-ghost btn-xs" hidden>
+                  <svg aria-hidden="true"><use href="#i-refresh"/></svg>
+                  <span>刷新名单</span>
+                </button>
+                <button type="button" id="addTaskBuddy" class="btn btn-secondary btn-xs" hidden>
+                  <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg>
+                  <span>添加同伴</span>
+                </button>
+              </div>
+            </div>
+            <div id="taskBuddyOptions" class="buddy-options"></div>
+            <p id="taskBuddyStatus" class="helper-text" role="status">请选择运动项目</p>
+          </fieldset>
+
+          <div class="toggle-group">
+            <label class="toggle-row">
+              <span class="toggle-copy">
+                <strong>允许顺延其他空闲时段</strong>
+                <small>优先时段无空场时，自动选择当日其他可约场次</small>
+              </span>
+              <input type="checkbox" id="flexible" class="switch" checked>
+            </label>
+            <label class="toggle-row">
+              <span class="toggle-copy">
+                <strong>每天自动重复</strong>
+                <small>本次执行结束后，自动按相同间隔顺延至下一天</small>
+              </span>
+              <input type="checkbox" id="daily" class="switch">
+            </label>
+            <label class="toggle-row">
+              <span class="toggle-copy">
+                <strong>自动确认免费订单</strong>
+                <small>学校所有场馆目前都是免费的</small>
+              </span>
+              <input type="checkbox" id="taskPay" class="switch" checked>
+            </label>
+          </div>
+
+          <details class="advanced-panel">
+            <summary>高级刷新策略</summary>
+            <div class="field-grid advanced-fields">
+              <label class="field" for="refreshWindow">
+                <span class="field-label">开放后最长刷新窗口（秒）</span>
+                <input id="refreshWindow" type="number" min="5" max="300" value="30" required>
+              </label>
+              <label class="field" for="refreshInterval">
+                <span class="field-label">查询重试间隔（秒）</span>
+                <input id="refreshInterval" type="number" min="1" max="30" step="0.5" value="2" required>
+              </label>
+            </div>
+          </details>
+
+          <div class="form-footer">
+            <span class="helper-text">计划加密保存于本机，执行期间请保持程序运行与电脑唤醒。</span>
+            <button class="btn btn-primary" type="submit">创建计划</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div class="card-title-group">
+            <h2>计划列表</h2>
+            <span id="planCountBadge" class="badge">0</span>
+          </div>
+        </div>
+        <div id="taskList" class="record-stack">
+          <div class="empty-state compact">
+            <p>暂无定时预约计划</p>
+          </div>
+        </div>
+      </section>
+    </div>
   </section>
-  <section id="history" class="tab" hidden><div class="card"><div class="section-heading"><h2>最近记录</h2></div><div id="historyList" class="empty">暂无执行记录</div></div></section>
+
+  <!-- Tab 3: 执行记录 -->
+  <section id="history" class="tab" hidden>
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title-group">
+          <h2>执行与订单记录</h2>
+          <span id="historyCountBadge" class="badge" hidden></span>
+        </div>
+        <button id="refreshHistory" class="btn btn-ghost btn-sm" type="button">
+          <svg aria-hidden="true"><use href="#i-refresh"/></svg>
+          <span>刷新记录</span>
+        </button>
+      </div>
+      <div id="historyList" class="empty-state compact">
+        <p>暂无执行记录</p>
+      </div>
+    </section>
+  </section>
+
+  <!-- Tab 4: 设置 -->
   <section id="settings" class="tab" hidden>
     <div class="settings-layout">
-      <section class="card account-settings"><div class="section-heading"><h2>账号与恢复</h2><span class="count">已保存</span></div><strong id="savedAccount"></strong><p class="muted storage-note">账号凭证已加密保存，重启后自动恢复账号与计划。</p><div class="settings-actions"><button id="changeAccount" class="text-button">重新登录</button><button id="logoutAccount" class="text-button">退出界面</button></div><small class="muted">退出界面不会停止后台计划。</small><details class="advanced"><summary>删除保存的数据</summary><button id="forgetAccount" class="danger-button">删除此账号及其计划</button></details></section>
-      <section class="card"><div class="section-heading"><h2>通知设置</h2></div><form id="settingsForm">
-        <div class="provider"><label class="check"><input type="checkbox" id="serverchanEnabled"><span>Server 酱</span></label><label for="sendKey">SendKey<input id="sendKey" type="password" autocomplete="off" placeholder="填写 SendKey"></label><div class="provider-actions"><label class="check small-check"><input id="clearSendKey" type="checkbox"><span>清除已保存密钥</span></label><button class="text-button" type="button" data-test-notification="serverchan">测试通知</button></div></div>
-        <div class="provider"><label class="check"><input type="checkbox" id="astrbotEnabled"><span>AstrBot</span></label><label for="astrbotUrl">抢场通知 API<input id="astrbotUrl" type="password" autocomplete="off" placeholder="粘贴插件生成的完整 API 地址"></label><p class="muted provider-note">在 NJU 插件的通知通道里选择「抢场」，复制 API 到这里。</p><div class="provider-actions"><label class="check small-check"><input id="clearAstrbotUrl" type="checkbox"><span>清除已保存地址</span></label><button class="text-button" type="button" data-test-notification="astrbot">测试通知</button></div></div>
-        <div class="form-actions"><button class="primary">保存设置</button></div>
-      </form></section>
-      <section class="card notification-records"><div class="section-heading"><h2>通知记录</h2><button id="refreshNotifications" class="text-button">刷新</button></div><div id="notificationList" class="record-list"><div class="empty compact">暂无通知</div></div></section>
+      <section class="card account-card">
+        <div class="card-header">
+          <h2>账号与安全存储</h2>
+          <span class="badge badge-success">
+            <svg aria-hidden="true"><use href="#i-shield"/></svg>
+            已加密保存
+          </span>
+        </div>
+
+        <div class="account-profile">
+          <div class="account-avatar"><svg aria-hidden="true"><use href="#i-user"/></svg></div>
+          <div>
+            <strong id="savedAccount" class="account-id">—</strong>
+            <p class="helper-text">统一身份认证凭证与任务状态使用 AES-256-GCM 本地加密，重启自动恢复。</p>
+          </div>
+        </div>
+
+        <div class="button-row">
+          <button id="changeAccount" class="btn btn-secondary" type="button">更新登录密码</button>
+          <button id="logoutAccount" class="btn btn-ghost" type="button">退出当前浏览器</button>
+        </div>
+        <p class="helper-text">退出浏览器不会中断后台正在等待或执行的预约计划。</p>
+
+        <div class="danger-zone">
+          <div>
+            <strong>清除本地账号数据</strong>
+            <p class="helper-text">取消所有待执行计划，并彻底移除本机保存的凭证与通知密钥。</p>
+          </div>
+          <button id="forgetAccount" class="btn btn-danger-ghost" type="button">删除账号及计划</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div class="card-title-group">
+            <h2>消息推送通知</h2>
+          </div>
+        </div>
+
+        <form id="settingsForm" class="stack-form">
+          <div class="provider-card">
+            <label class="provider-head">
+              <span class="provider-title">
+                <svg aria-hidden="true"><use href="#i-bell"/></svg>
+                <strong>Server 酱（微信推送）</strong>
+                <span id="serverchanKeyBadge" class="badge" hidden>已保存密钥</span>
+              </span>
+              <input type="checkbox" id="serverchanEnabled" class="switch">
+            </label>
+            <label class="field" for="sendKey">
+              <span class="field-label">SendKey</span>
+              <input id="sendKey" type="password" autocomplete="off" placeholder="填写 SCT 开头的 SendKey">
+            </label>
+            <div class="provider-foot">
+              <label class="inline-check">
+                <input id="clearSendKey" type="checkbox">
+                <span>保存时清除已有密钥</span>
+              </label>
+              <button class="btn btn-ghost btn-xs" type="button" data-test-notification="serverchan">发送测试通知</button>
+            </div>
+          </div>
+
+          <div class="provider-card">
+            <label class="provider-head">
+              <span class="provider-title">
+                <svg aria-hidden="true"><use href="#i-bell"/></svg>
+                <strong>AstrBot 抢场通道</strong>
+                <span id="astrbotUrlBadge" class="badge" hidden>已保存地址</span>
+              </span>
+              <input type="checkbox" id="astrbotEnabled" class="switch">
+            </label>
+            <label class="field" for="astrbotUrl">
+              <span class="field-label">抢场通知 Webhook API</span>
+              <input id="astrbotUrl" type="password" autocomplete="off" placeholder="粘贴插件生成的完整 /api/v1/venue/... 地址">
+            </label>
+            <p class="helper-text">在 NJU 插件「通知通道」新建业务为「抢场」的通道，复制完整地址填入此处。</p>
+            <div class="provider-foot">
+              <label class="inline-check">
+                <input id="clearAstrbotUrl" type="checkbox">
+                <span>保存时清除已有地址</span>
+              </label>
+              <button class="btn btn-ghost btn-xs" type="button" data-test-notification="astrbot">发送测试通知</button>
+            </div>
+          </div>
+
+          <div class="form-footer end-only">
+            <button class="btn btn-primary" type="submit">保存通知设置</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card settings-wide">
+        <div class="card-header">
+          <h2>通知发送队列</h2>
+          <button id="refreshNotifications" class="btn btn-ghost btn-sm" type="button">
+            <svg aria-hidden="true"><use href="#i-refresh"/></svg>
+            <span>刷新状态</span>
+          </button>
+        </div>
+        <div id="notificationList" class="record-stack">
+          <div class="empty-state compact"><p>暂无通知发送记录</p></div>
+        </div>
+      </section>
     </div>
   </section>
 </main>
-<dialog id="loginDialog"><form id="loginForm"><div class="dialog-heading"><h2>账号登录</h2><button type="button" class="icon-button" data-close aria-label="关闭"><svg><use href="#i-close"/></svg></button></div><label for="username">学号 / 工号<input id="username" name="username" autocomplete="username" required placeholder="学号或工号"></label><label for="password">统一认证密码<input id="password" name="password" type="password" autocomplete="current-password" required placeholder="密码"></label><p id="loginError" class="error" role="alert"></p><button class="primary full" id="loginSubmit">登录</button></form></dialog>
-<dialog id="confirmDialog"><div class="dialog-heading"><h2>确认预约</h2><button class="icon-button" data-close aria-label="关闭"><svg><use href="#i-close"/></svg></button></div><div id="quoteInfo"></div><div id="buddies"></div><div id="captchaBox" hidden><p id="captchaWords" class="muted"></p><div class="captcha-image"><img id="captchaImage" alt="按提示顺序点选文字"><div id="captchaMarks"></div></div><div class="captcha-actions"><button id="refreshCaptcha" class="text-button"><svg><use href="#i-refresh"/></svg>换一张</button><button id="autoCaptcha" class="text-button">自动识别</button><button id="verifyCaptcha" class="text-button">验证</button></div><p id="captchaStatus" class="muted"></p></div><label class="check"><input id="pay" type="checkbox"><span>自动确认免费订单</span></label><p id="orderError" class="error" role="alert"></p><button id="submitOrder" class="primary full">提交预约</button></dialog>
-<div id="toast" role="status" hidden></div>
+
+<!-- 登录弹窗 -->
+<dialog id="loginDialog" class="modal">
+  <form id="loginForm" class="modal-body">
+    <div class="modal-header">
+      <div class="modal-title-wrap">
+        <span class="brand-mark sm" aria-hidden="true"><svg><use href="#i-court"/></svg></span>
+        <div>
+          <h2>统一身份认证登录</h2>
+          <p class="helper-text">使用南京大学学号 / 工号登录体育场馆平台</p>
+        </div>
+      </div>
+      <button type="button" class="icon-btn" data-close aria-label="关闭"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+
+    <div class="stack-fields">
+      <label class="field" for="username">
+        <span class="field-label">学号 / 工号</span>
+        <input id="username" name="username" autocomplete="username" required placeholder="请输入学号或工号">
+      </label>
+      <label class="field" for="password">
+        <span class="field-label">统一身份认证密码</span>
+        <input id="password" name="password" type="password" autocomplete="current-password" required placeholder="请输入密码">
+      </label>
+    </div>
+
+    <p id="loginError" class="error-banner" role="alert" hidden></p>
+    <button class="btn btn-primary btn-full" id="loginSubmit" type="submit">登录并同步场馆</button>
+  </form>
+</dialog>
+
+<dialog id="buddyDialog" class="modal" aria-labelledby="buddyTitle">
+  <form id="buddyForm" class="modal-body" autocomplete="off">
+    <div class="modal-header">
+      <h2 id="buddyTitle">添加常用同伴</h2>
+      <button type="button" class="icon-btn" data-close aria-label="关闭"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="stack-fields">
+      <label class="field" for="buddyUid">
+        <span class="field-label">学工号 / 注册手机号</span>
+        <input id="buddyUid" required maxlength="64" autofocus placeholder="校内填学工号，校外填注册手机号">
+      </label>
+      <label class="field" for="buddyName">
+        <span class="field-label">同伴姓名</span>
+        <input id="buddyName" required maxlength="64" placeholder="请输入同伴真实姓名">
+      </label>
+    </div>
+    <p id="buddyError" class="error-banner" role="alert" hidden></p>
+    <button type="submit" id="saveBuddy" class="btn btn-primary btn-full">添加到学校常用同伴</button>
+  </form>
+</dialog>
+
+<!-- 预约确认弹窗 -->
+<dialog id="confirmDialog" class="modal modal-confirm">
+  <div class="modal-body">
+    <div class="modal-header">
+      <div>
+        <h2>确认预约信息</h2>
+        <p class="helper-text">核对场次、同伴及验证码后提交学校订单</p>
+      </div>
+      <button type="button" class="icon-btn" data-close aria-label="关闭"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+
+    <div id="quoteInfo" class="quote-ticket"></div>
+
+    <div id="buddiesSection" class="confirm-section" hidden>
+      <div class="fieldset-header">
+        <span class="field-label">选择同行伙伴</span>
+        <span id="confirmBuddyHint" class="helper-text"></span>
+      </div>
+      <div id="buddies" class="buddy-options"></div>
+    </div>
+
+    <div id="captchaBox" class="confirm-section captcha-panel" hidden>
+      <div class="captcha-header">
+        <span class="field-label">点选文字验证</span>
+        <div id="captchaWords" class="captcha-words"></div>
+      </div>
+      <div class="captcha-stage">
+        <div class="captcha-image">
+          <img id="captchaImage" alt="按提示顺序点选图中文字">
+          <div id="captchaMarks"></div>
+        </div>
+      </div>
+      <div class="captcha-toolbar">
+        <button id="refreshCaptcha" class="btn btn-ghost btn-xs" type="button">
+          <svg aria-hidden="true"><use href="#i-refresh"/></svg>
+          <span>换一张</span>
+        </button>
+        <div class="captcha-toolbar-right">
+          <button id="autoCaptcha" class="btn btn-secondary btn-xs" type="button">
+            <svg aria-hidden="true"><use href="#i-sparkles"/></svg>
+            <span>自动识别</span>
+          </button>
+          <button id="verifyCaptcha" class="btn btn-primary btn-xs" type="button">校验点位</button>
+        </div>
+      </div>
+      <p id="captchaStatus" class="captcha-status" role="status" hidden></p>
+    </div>
+
+    <label class="toggle-row compact-toggle">
+      <span class="toggle-copy">
+        <strong>自动确认免费订单</strong>
+        <small>0 元场次提交后立即完成确认</small>
+      </span>
+      <input id="pay" type="checkbox" class="switch" checked>
+    </label>
+
+    <p id="orderError" class="error-banner" role="alert" hidden></p>
+    <button id="submitOrder" class="btn btn-primary btn-full" type="button">提交预约订单</button>
+  </div>
+</dialog>
+
+<dialog id="cancelOrderDialog" class="modal" aria-labelledby="cancelOrderTitle">
+  <div class="modal-body">
+    <div class="modal-header">
+      <h2 id="cancelOrderTitle">取消这场预约？</h2>
+      <button type="button" class="icon-btn" data-close aria-label="关闭"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="quote-ticket">
+      <strong id="cancelPlace"></strong>
+      <span id="cancelPeriod"></span>
+      <span class="helper-text" id="cancelNumber"></span>
+    </div>
+    <p id="cancelDeadline"></p>
+    <p id="cancelTip" class="helper-text" hidden></p>
+    <div class="record-actions">
+      <button type="button" class="btn btn-secondary btn-sm" data-close autofocus>保留预约</button>
+      <button type="button" class="btn btn-danger-ghost btn-sm" id="confirmCancelOrder">确认取消</button>
+    </div>
+  </div>
+</dialog>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 <script type="module" src="/static/app.js"></script>
-</body></html>
+</body>
+</html>

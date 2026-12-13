@@ -4,7 +4,7 @@ import secrets
 import threading
 from datetime import datetime, date, timedelta
 import requests
-from .reservation import now, CST, auto_reserve, record, NoAvailableSlots, SlotUnavailable, PlanCancelled
+from .reservation import now, CST, auto_reserve, record, NoAvailableSlots, SlotUnavailable, SlotAttemptFailed, PlanCancelled
 from .notifications import queue_plan
 from .auth import login
 from .client import GymClient, DateNotOpen
@@ -89,11 +89,14 @@ def _cycle(state, task, target):
         job_state = {'client':client,'history':state['history'],'_persist':state.get('_persist')}
         last_error = '学校尚未开放或没有符合条件的场次'
         renewed = False
+        excluded = set()
         while not cancel.is_set() and now() <= deadline:
             task['attemptCount'] += 1
             _stage(task,'refreshing',f"正在刷新场地 · 第 {task['attemptCount']} 次")
             try:
-                result = auto_reserve(job_state,task,cancelled=cancel,stage=lambda phase,message:_stage(task,phase,message))
+                result = auto_reserve(job_state, task, cancelled=cancel, excluded=excluded,
+                                      stage=lambda phase, message: _stage(task, phase, message))
+                task['lastMessage'] = ''
                 task['finishedAt'] = now().isoformat(timespec='seconds')
                 task['resultStatus'] = result['status']
                 task['reservation'] = {k:result.get(k,'') for k in ['startTime','endTime','spaceName']}
@@ -105,6 +108,12 @@ def _cycle(state, task, target):
             except requests.RequestException:
                 last_error = '连接学校服务失败，等待重试'
             except ValueError as error:
+                failed_slot = isinstance(error, SlotAttemptFailed)
+                if failed_slot:
+                    excluded.add(error.slot)
+                    last_error = str(error)
+                    task['lastMessage'] = last_error
+                    _stage(task, 'refreshing', '预约未完成，正在查找下一场')
                 if not renewed and any(word in str(error) for word in ['登录','认证','会话']):
                     new_client = _login_client(state,task)
                     client.session.close()
@@ -112,7 +121,10 @@ def _cycle(state, task, target):
                     job_state['client'] = client
                     renewed = True
                     continue
+                if failed_slot:
+                    continue
                 raise
+            excluded.clear()
             task['lastMessage'] = last_error
             delay = min(task['refreshIntervalSeconds'],max(0,(deadline-now()).total_seconds()))
             if cancel.wait(delay):
@@ -165,6 +177,8 @@ def public_task(task):
     with task['_phaseLock']:
         result = {k:v for k,v in task.items() if not k.startswith('_')}
         result['canCancel'] = task['phase'] in ACTIVE_PHASES and task['phase']!='submitting'
+        result['canRestore'] = (task['phase'] == 'cancelled'
+                                and (task['daily'] or datetime.fromisoformat(task['runAt']) > now()))
         return result
 
 
@@ -189,7 +203,40 @@ def cancel_tasks(state):
         cancel_task(task,force=True)
 
 
-def schedule(state, data):
+def manage_task(state, task_id, action):
+    """串行处理同一账号的计划操作。"""
+    with state['lock']:
+        task = next((t for t in state['tasks'] if t['id'] == task_id), None)
+        if not task:
+            raise ValueError('未找到预约计划，请刷新列表')
+        with task['_phaseLock']:
+            if action == 'cancel':
+                cancel_task(task)
+                return
+            if action == 'restore':
+                if task['phase'] != 'cancelled':
+                    raise ValueError('只能恢复已取消的计划')
+                target = datetime.fromisoformat(task['runAt'])
+                current = now()
+                if target <= current and not task['daily']:
+                    raise ValueError('原放场时间已过，请重新创建计划')
+                day = date.fromisoformat(task['date'])
+                while target <= current:
+                    target += timedelta(days=1)
+                    day += timedelta(days=1)
+                schedule(state, dict(task, runAt=target.isoformat(), date=day.isoformat()), replace=task)
+                return
+            if action != 'delete':
+                raise ValueError('未知计划操作')
+            if task['phase'] == 'submitting':
+                raise ValueError('订单正在提交，请等待结果后再删除计划')
+            task['_cancel'].set()
+            state['tasks'].remove(task)
+            if state.get('_persist'):
+                state['_persist']()
+
+
+def schedule(state, data, *, replace=None):
     try:
         target = datetime.fromisoformat(str(data['runAt']))
         target = target.replace(tzinfo=CST) if target.tzinfo is None else target.astimezone(CST)
@@ -239,13 +286,23 @@ def schedule(state, data):
             'flexible':flexible,'pay':data.get('pay') is True,'daily':data.get('daily') is True,
             'phase':'pending_login','status':'等待提前登录','attemptCount':0,'lastMessage':'',
             '_cancel':threading.Event(),'_phaseLock':threading.RLock(),'_persist':state.get('_persist')}
-    state['tasks'].append(task)
+    if replace is None:
+        state['tasks'].append(task)
+    else:
+        # 复用计划 ID 和列表位置，保留旧线程的取消信号。
+        task.update(id=replace['id'], status='已恢复，等待提前登录')
+        if replace.get('lastResult'):
+            task['lastResult'] = replace['lastResult']
+        state['tasks'][state['tasks'].index(replace)] = task
     if task.get('_persist'):task['_persist']()
     threading.Thread(target=_run_task,args=(state,task,target,(day-target.date()).days),daemon=True,name='reservation-plan').start()
     return task
 
 
 def restore_task(state,saved,start=True):
+    # 旧版已删除的计划不再加载，启动时保存的快照会移除这些记录。
+    if saved.get('deletedAt'):
+        return None
     task={k:v for k,v in saved.items() if not k.startswith('_') and k!='canCancel'}
     task.update(_cancel=threading.Event(),_phaseLock=threading.RLock(),_persist=state.get('_persist'))
     state['tasks'].append(task)

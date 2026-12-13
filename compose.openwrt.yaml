@@ -1,0 +1,7 @@
+services:
+  gym:
+    network_mode: host
+    ports: !reset []
+    command: ["python", "main.py", "--host", "${GYM_BIND_IP:?Set GYM_BIND_IP to the router LAN IPv4 address}"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://${GYM_BIND_IP}:8765/api/status', timeout=3).close()"]
